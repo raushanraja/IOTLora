@@ -78,7 +78,7 @@ void setup() {
 
   // Show ready on OLED
   display.clearDisplay();
-  display.setCursor(0, 0);
+  display.setCursor(0, 8);
   display.println(F("LoRa Receiver"));
   display.println(F("Ready @ 433 MHz"));
   display.display();
@@ -107,7 +107,7 @@ void loop() {
 
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
-  display.setCursor(0, 0);
+  display.setCursor(0, 8);  // start one line down to avoid top clipping
 
   display.print(F("RSSI: "));
   display.print(rssi);
