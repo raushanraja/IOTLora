@@ -11,7 +11,7 @@ src/receiver/main.cpp   -- listens for packets, shows RSSI/SNR on OLED
 
 ## Wiring
 
-### RA-02 to ESP32-C3
+### Sender: RA-02 to ESP32-C3
 
 | RA-02 | GPIO  |
 |-------|-------|
@@ -24,14 +24,20 @@ src/receiver/main.cpp   -- listens for packets, shows RSSI/SNR on OLED
 | VCC   | 3.3V  |
 | GND   | GND   |
 
-### OLED (0.96", SSD1306, optional -- receiver only)
+### Receiver: RA-02 + OLED to ESP32-C3
 
-| OLED  | GPIO |
-|-------|------|
-| SDA   | GPIO1|
-| SCL   | GPIO3|
-| VCC   | 3.3V |
-| GND   | GND  |
+| RA-02 | GPIO  | OLED  | GPIO |
+|-------|-------|-------|------|
+| NSS   | GPIO10|       |      |
+| RST   | GPIO4 |       |      |
+| DIO0  | GPIO2 |       |      |
+| SCK   | GPIO6 |       |      |
+| MOSI  | GPIO7 |       |      |
+| MISO  | GPIO5 |       |      |
+|       |       | SDA   | GPIO1|
+|       |       | SCL   | GPIO3|
+| VCC   | 3.3V  | VCC   | 3.3V |
+| GND   | GND   | GND   | GND  |
 
 ## Build & flash
 
