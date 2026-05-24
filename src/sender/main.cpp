@@ -3,14 +3,9 @@
  *
  * Periodically sends packets with a rising counter.
  * Wiring (RA-02 → ESP32-C3):
- *   NSS  → GPIO8
- *   RST  → GPIO4
- *   DIO0 → GPIO2
- *   SCK  → GPIO6
- *   MOSI → GPIO7
- *   MISO → GPIO5
- *   VCC  → 3.3V
- *   GND  → GND
+ *   NSS  → GPIO10   RST  → GPIO4    DIO0 → GPIO2
+ *   SCK  → GPIO6    MOSI → GPIO7    MISO → GPIO5
+ *   VCC  → 3.3V     GND  → GND
  */
 
 #include <SPI.h>

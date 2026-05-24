@@ -4,7 +4,7 @@
  * Listens for incoming LoRa packets, prints to serial and displays on OLED.
  *
  * Wiring (RA-02 → ESP32-C3):
- *   NSS  → GPIO8    RST  → GPIO4    DIO0 → GPIO2
+ *   NSS  → GPIO10   RST  → GPIO4    DIO0 → GPIO2
  *   SCK  → GPIO6    MOSI → GPIO7    MISO → GPIO5
  *   VCC  → 3.3V     GND  → GND
  *
@@ -34,8 +34,10 @@ static constexpr int OLED_ADDR   = 0x3C;
 Adafruit_SSD1306 display(OLED_WIDTH, OLED_HEIGHT, &Wire, -1);
 
 void setup() {
-  // Turn off onboard NeoPixel (GPIO8 doubles as LoRa NSS, stray CS pulses light it)
+  // Turn off onboard NeoPixel (GPIO8) and hold reset so it stays off
   neopixelWrite(RGB_BUILTIN, 0, 0, 0);
+  pinMode(PIN_NEOPIXEL, OUTPUT);
+  digitalWrite(PIN_NEOPIXEL, HIGH);  // WS2812 idle = LED off
 
   Serial.begin(115200);
   // Wait up to 3 s for USB CDC enumeration, so first messages aren't lost
