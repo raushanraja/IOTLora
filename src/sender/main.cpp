@@ -82,8 +82,11 @@ void loop() {
 
   if (!acked) {
     Serial.printf("#%lu timeout\n", uid);
+  } else {
+    // give receiver time to switch back to RX before next TX
+    delay(250);
   }
 
-  // back to receive and loop immediately
+  // back to receive and loop
   LoRa.receive();
 }
