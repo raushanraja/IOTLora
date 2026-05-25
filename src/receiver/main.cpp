@@ -157,9 +157,12 @@ void loop() {
 
   display.setCursor(0, 32);
   display.setTextWrap(true);
+  display.print(F("#"));
+  display.print(uid);
+  display.print(F(":"));
   display.print(cmd);
   display.print(F(" -> "));
-  display.println(result);
+  display.print(result);
 
   display.display();
 
