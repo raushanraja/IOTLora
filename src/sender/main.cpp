@@ -10,8 +10,13 @@
  *   VCC  -> 3.3V     GND  -> GND
  */
 
+#include <Arduino.h>
 #include <SPI.h>
 #include <LoRa.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include "oled.h"
 
 static constexpr int ss   = LORA_NSS;
 static constexpr int rst  = LORA_RST;
@@ -19,26 +24,41 @@ static constexpr int dio0 = LORA_DIO0;
 static constexpr long freq = LORA_FREQ;
 
 static constexpr unsigned long ACK_TIMEOUT = 5000;
-
-// Change this to send different commands
 static const char CMD[] = "HELLO";
 
+static Adafruit_SSD1306 display(oled::kWidth, oled::kHeight, &Wire, -1);
+static oled::Module oledUi(display);
 static uint32_t uid = 0;
 
 void setup() {
   Serial.begin(115200);
   delay(2000);
 
+  // OLED init
+  if (!oledUi.begin(F("LoRa Sender"))) {
+    Serial.println("OLED init failed!");
+  } else {
+    delay(1500);
+  }
+
+  // SPI + LoRa init
   SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI, ss);
   LoRa.setPins(ss, rst, dio0);
 
   if (!LoRa.begin(freq)) {
     Serial.println("LoRa init failed!");
+    oledUi.showFatal("LoRa FAILED!");
     while (1) delay(100);
   }
 
-  Serial.printf("LoRa Sender ready @ %d Hz\n", freq);
-  LoRa.receive();
+  LoRa.setSignalBandwidth(125);
+  LoRa.setSpreadingFactor(7);
+  LoRa.setCodingRate4(5);
+  LoRa.setTxPower(17);
+  LoRa.setPreambleLength(8);
+
+  Serial.printf("LoRa Sender ready @ %.0f Hz\n", (double)freq);
+  oledUi.showReady("LoRa Sender", "Ready @ 433 MHz");
 }
 
 void loop() {
@@ -48,6 +68,9 @@ void loop() {
   char txBuf[64];
   snprintf(txBuf, sizeof(txBuf), "#%lu:%s", uid, CMD);
   Serial.printf("TX -> %s\n", txBuf);
+
+  oled::SenderStatusScreen txScreen = {uid, CMD, "TX", "Waiting for ACK"};
+  oledUi.showSenderStatus(txScreen);
 
   LoRa.beginPacket();
   LoRa.print(txBuf);
@@ -70,11 +93,12 @@ void loop() {
     }
     rxBuf[i] = '\0';
 
-    // check for ACK matching our UID
     char expected[32];
     snprintf(expected, sizeof(expected), "#%lu:ACK", uid);
     if (strncmp(rxBuf, expected, strlen(expected)) == 0) {
       Serial.printf("ACK <- %s\n", rxBuf);
+      oled::SenderStatusScreen ackScreen = {uid, CMD, "ACK", rxBuf};
+      oledUi.showSenderStatus(ackScreen);
       acked = true;
       break;
     }
@@ -82,11 +106,11 @@ void loop() {
 
   if (!acked) {
     Serial.printf("#%lu timeout\n", uid);
+    oled::SenderStatusScreen timeoutScreen = {uid, CMD, "TIMEOUT", "No ACK received"};
+    oledUi.showSenderStatus(timeoutScreen);
   } else {
-    // give receiver time to switch back to RX before next TX
     delay(250);
   }
 
-  // back to receive and loop
   LoRa.receive();
 }
